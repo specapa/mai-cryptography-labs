@@ -1,6 +1,9 @@
 package number
 
-import "math/big"
+import (
+	"errors"
+	"math/big"
+)
 
 func (s *Service) GCD(a, b *big.Int) *big.Int {
 	x := new(big.Int).Abs(a)
@@ -65,7 +68,7 @@ func (s *Service) BinaryGCD(a, b *big.Int) *big.Int {
 	k := uint(0)
 
 	for {
-		if x == y {
+		if x.Cmp(y) == 0 {
 			return x.Lsh(x, k)
 		} else if x.Sign() == 0 {
 			return y.Lsh(y, k)
@@ -93,4 +96,17 @@ func (s *Service) BinaryGCD(a, b *big.Int) *big.Int {
 			y.Sub(y, x)
 		}
 	}
+}
+
+var ErrNotInvertible = errors.New("value is not invertible")
+
+func (s *Service) ModInverse(a, m *big.Int) (*big.Int, error) {
+	if a == nil || m == nil || m.Sign() <= 0 {
+		return nil, ErrInvalidModules
+	}
+	g, x, _ := s.EGCD(a, m)
+	if g.Cmp(big.NewInt(1)) != 0 {
+		return nil, ErrNotInvertible
+	}
+	return new(big.Int).Mod(x, m), nil
 }

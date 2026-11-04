@@ -1,6 +1,7 @@
 package number
 
 import (
+	"errors"
 	"math/big"
 	"testing"
 )
@@ -67,6 +68,22 @@ func TestEGCD_TableDriven(t *testing.T) {
 				t.Errorf("EGCD(%s, %s): %s*%s + %s*%s = %s, want %s", tc.a, tc.b, tc.a, x, tc.b, y, combo, expected)
 			}
 		})
+	}
+}
+
+func TestModInverse(t *testing.T) {
+	svc := NewService()
+	got, err := svc.ModInverse(big.NewInt(3), big.NewInt(11))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Cmp(big.NewInt(4)) != 0 {
+		t.Fatalf("inverse = %s, want 4", got)
+	}
+
+	_, err = svc.ModInverse(big.NewInt(2), big.NewInt(4))
+	if !errors.Is(err, ErrNotInvertible) {
+		t.Fatalf("got %v, want ErrNotInvertible", err)
 	}
 }
 

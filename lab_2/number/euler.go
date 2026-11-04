@@ -36,7 +36,6 @@ func (s *Service) EulerPhiDefinition(n *big.Int) (*big.Int, error) {
 }
 
 func (s *Service) factorizationHelper(n *big.Int, m *big.Int) {
-	// n / m * (m - 1)
 	tmp := new(big.Int).Set(m)
 	n.Div(n, tmp)
 	s.fastDecrement(tmp)

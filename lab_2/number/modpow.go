@@ -5,7 +5,7 @@ import (
 	"math/big"
 )
 
-var ErrInvalidModules = errors.New("mod must ve greater than 0")
+var ErrInvalidModules = errors.New("mod must be greater than 0")
 
 func (s *Service) ModPowRL(base, exp, mod *big.Int) (*big.Int, error) {
 	if mod.Sign() <= 0 {
@@ -44,28 +44,21 @@ func (s *Service) ModPowLR(base, exp, mod *big.Int) (*big.Int, error) {
 		return nil, ErrInvalidModules
 	}
 
-	result := new(big.Int)
-	result.SetInt64(1)
-
 	if exp.Sign() == 0 {
-		result.SetInt64(1)
-		return result, nil
+		return big.NewInt(1), nil
 	}
 
-	b := new(big.Int)
-	b.Set(base)
-
+	m := new(big.Int).Set(mod)
+	b := new(big.Int).Mod(base, m)
 	e := new(big.Int).Abs(exp)
-	m := new(big.Int).Abs(mod)
+	result := big.NewInt(1)
 
-	n := exp.BitLen()
-	for i := range n {
+	for i := e.BitLen() - 1; i >= 0; i-- {
 		result.Mul(result, result)
 		result.Mod(result, m)
-
 		if e.Bit(i) == 1 {
 			result.Mul(result, b)
-			b.Mod(b, m)
+			result.Mod(result, m)
 		}
 	}
 
